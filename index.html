@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Axis Bank CX Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --maroon: #97144D;
+    --maroon-dark: #6B0E37;
+    --maroon-deep: #3D0820;
+    --gold: #C8A85A;
+    --bg: #F7F7F8;
+    --white: #FFFFFF;
+    --ink: #1A1A1A;
+    --ink2: #555555;
+    --ink3: #999999;
+    --line: #E8E8E8;
+    --line2: #F0F0F0;
+    --green: #0F8A4F;
+    --amber: #D97706;
+    --red: #D32F2F;
+    --blue: #2563EB;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'Courier New', Courier, monospace; font-size: 12px; }
+
+  /* ======= LAYOUT ======= */
+  .app { display:grid; grid-template-columns:220px 1fr; height:100vh; }
+
+  /* ======= SIDEBAR ======= */
+  .sidebar {
+    background: var(--white);
+    border-right: 1px solid var(--line);
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  .brand {
+    padding: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-logo { display:flex; align-items:center; gap:10px; }
+  .brand-mark {
+    width:36px; height:36px; border-radius:var(--radius);
+    background: var(--maroon);
+    display:grid; place-items:center;
+    color:#fff; font-weight:700; font-size:16px;
+  }
+  .brand-text .name { font-size:15px; font-weight:700; color:var(--ink); line-height:1.2; }
+  .brand-text .sub { font-size:10px; color:var(--ink3); letter-spacing:0.5px; text-transform:uppercase; margin-top:1px; }
+  .brand-tag { font-size:10px; color:var(--maroon); font-style:italic; margin-top:8px; }
+
+  /* NAV */
+  .nav { flex:1; overflow-y:auto; padding:12px 0; }
+  .nav::-webkit-scrollbar { width:0; }
+  .nav-section { margin-bottom:8px; }
+  .nav-label {
+    font-size:10px; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.8px; color:var(--ink3); padding:8px 20px 4px;
+  }
+  .nav-item {
+    display:flex; align-items:center; gap:10px;
+    padding:8px 20px; cursor:pointer; color:var(--ink2);
+    font-size:13px; transition:all .12s; position:relative;
+    border-left:3px solid transparent;
+  }
+  .nav-item:hover { background:var(--line2); color:var(--ink); }
+  .nav-item.active {
+    color:var(--maroon); font-weight:600;
+    background:rgba(151,20,77,0.04);
+    border-left-color:var(--maroon);
+  }
+  .nav-item .ico { width:16px; height:16px; opacity:0.6; flex-shrink:0; }
+  .nav-item.active .ico { opacity:1; }
+  .nav-item .badge {
+    margin-left:auto; background:var(--maroon); color:#fff;
+    padding:1px 7px; border-radius:10px; font-size:10px; font-weight:700;
+  }
+  .sidebar-foot {
+    border-top:1px solid var(--line); padding:14px 20px;
+  }
+  .agent-card {
+    display:flex; align-items:center; gap:10px; cursor:pointer;
+    padding:6px; border-radius:var(--radius);
+  }
+  .agent-card:hover { background:var(--line2); }
+  .avatar {
+    width:32px; height:32px; border-radius:50%;
+    background:var(--maroon); color:#fff;
+    font-size:11px; font-weight:700;
+    display:grid; place-items:center;
+  }
+  .agent-info .nm { font-size:12px; font-weight:600; }
+  .agent-info .rl { font-size:10px; color:var(--ink3); }
+
+  /* ======= MAIN ======= */
+  .main { display:flex; flex-direction:column; min-width:0; }
+
+  /* TOPBAR */
+  .topbar {
+    background:var(--white); border-bottom:1px solid var(--line);
+    padding:0 24px; height:52px;
+    display:flex; align-items:center; gap:16px;
+  }
+  .crumbs { display:flex; align-items:baseline; gap:8px; min-width:200px; }
+  .crumbs .h { font-size:15px; font-weight:700; color:var(--ink); }
+  .crumbs .sep { color:var(--ink3); }
+  .crumbs .sub { font-size:12px; color:var(--ink3); }
+  .search {
+    flex:1; max-width:480px;
+    display:flex; align-items:center; gap:8px;
+    background:var(--bg); border:1px solid var(--line);
+    border-radius:var(--radius); padding:6px 12px;
+  }
+  .search-ico { color:var(--ink3); flex-shrink:0; }
+  .search input {
+    border:none; background:transparent; flex:1; font-family:inherit;
+    font-size:12px; color:var(--ink);
+  }
+  .search input:focus { outline:none; }
+  .search kbd {
+    background:var(--white); border:1px solid var(--line); border-radius:4px;
+    padding:1px 6px; font-size:10px; color:var(--ink3); font-family:inherit;
+  }
+  .top-actions { display:flex; align-items:center; gap:8px; margin-left:auto; }
+  .top-divider { width:1px; height:20px; background:var(--line); }
+
+  /* BUTTONS */
+  .btn {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:7px 14px; border-radius:var(--radius); font-size:12px;
+    font-weight:600; font-family:inherit; cursor:pointer; border:none;
+    background:var(--maroon); color:#fff; transition:all .12s;
+  }
+  .btn:hover { opacity:0.9; }
+  .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .btn.ghost:hover { border-color:var(--ink3); }
+  .btn.sm { padding:6px 12px; font-size:11px; }
+  .btn.xs { padding:4px 10px; font-size:11px; }
+  .icon-btn {
+    width:32px; height:32px; border-radius:var(--radius); border:none;
+    background:transparent; cursor:pointer; display:grid; place-items:center;
+    color:var(--ink2); position:relative;
+  }
+  .icon-btn:hover { background:var(--line2); }
+  .icon-btn .dot {
+    position:absolute; top:4px; right:4px; width:7px; height:7px;
+    border-radius:50%; background:var(--red); border:2px solid var(--white);
+  }
+
+  /* CONTENT */
+  .content {
+    flex:1; overflow-y:auto; overflow-x:hidden;
+    padding:0;
+  }
+  .content::-webkit-scrollbar { width:6px; }
+  .content::-webkit-scrollbar-thumb { background:var(--line); border-radius:3px; }
+
+  /* PAGES */
+  .page { padding:24px; display:none; }
+  .page.active { display:block; animation:fadeIn .2s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+  .page-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; }
+  .page-title { font-size:18px; font-weight:700; color:var(--ink); }
+  .page-sub { font-size:12px; color:var(--ink3); margin-top:2px; }
+  .page-actions { display:flex; gap:8px; align-items:center; }
+
+  /* GRIDS */
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:16px; }
+  .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+
+  /* CARDS */
+  .card {
+    background:var(--white); border-radius:var(--radius-lg);
+    border:1px solid var(--line); padding:18px;
+  }
+  .card-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+  .card-title { font-size:13px; font-weight:700; color:var(--ink); }
+  .card-sub { font-size:11px; color:var(--ink3); margin-top:2px; }
+
+  /* KPIs */
+  .kpi {
+    background:var(--white); border-radius:var(--radius-lg);
+    border:1px solid var(--line); padding:16px; cursor:pointer;
+    position:relative; overflow:hidden; transition:all .12s;
+  }
+  .kpi:hover { border-color:var(--ink3); }
+  .kpi-accent { position:absolute; top:0; left:0; width:3px; height:100%; background:var(--maroon); border-radius:3px 0 0 3px; }
+  .kpi.gold .kpi-accent { background:var(--gold); }
+  .kpi.green .kpi-accent { background:var(--green); }
+  .kpi.amber .kpi-accent { background:var(--amber); }
+  .kpi-label { font-size:11px; color:var(--ink3); margin-bottom:6px; }
+  .kpi-value { font-size:24px; font-weight:700; color:var(--ink); }
+  .kpi-value .unit { font-size:13px; font-weight:400; color:var(--ink3); }
+  .kpi-foot { font-size:11px; color:var(--ink3); margin-top:6px; display:flex; align-items:center; gap:6px; }
+  .kpi-spark { position:absolute; bottom:0; right:0; width:80px; height:36px; }
+  .delta {
+    display:inline-flex; align-items:center; gap:2px;
+    padding:1px 6px; border-radius:4px; font-weight:600; font-size:10px;
+  }
+  .delta.up { color:var(--green); background:rgba(15,138,79,0.08); }
+  .delta.down { color:var(--red); background:rgba(211,47,47,0.08); }
+
+  /* CHART */
+  .chart-wrap { position:relative; height:220px; }
+  .chart-wrap.sm { height:180px; }
+
+  /* PILLS & TAGS */
+  .pill {
+    display:inline-flex; align-items:center; gap:4px;
+    padding:2px 8px; border-radius:4px; font-size:10px; font-weight:600;
+    background:var(--line2); color:var(--ink2);
+  }
+  .pill.live { background:rgba(15,138,79,0.1); color:var(--green); }
+  .prio { font-size:10px; font-weight:700; padding:2px 6px; border-radius:3px; }
+  .prio.p1 { background:rgba(211,47,47,0.1); color:var(--red); }
+  .prio.p2 { background:rgba(217,119,6,0.1); color:var(--amber); }
+  .prio.p3 { background:rgba(37,99,235,0.1); color:var(--blue); }
+  .prio.p4 { background:var(--line2); color:var(--ink3); }
+  .status { font-size:10px; font-weight:600; padding:2px 8px; border-radius:4px; }
+  .status.open { background:rgba(37,99,235,0.08); color:var(--blue); }
+  .status.progress { background:rgba(217,119,6,0.08); color:var(--amber); }
+  .status.resolved { background:rgba(15,138,79,0.08); color:var(--green); }
+  .status.escalated { background:rgba(211,47,47,0.08); color:var(--red); }
+  .id-tag { font-family:'Courier New',monospace; font-size:11px; color:var(--maroon); font-weight:600; }
+
+  /* TABLE */
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:10px; font-weight:700; color:var(--ink3); text-transform:uppercase; letter-spacing:0.5px; padding:8px 10px; border-bottom:1px solid var(--line); }
+  td { padding:10px; font-size:12px; border-bottom:1px solid var(--line2); }
+  .row { cursor:pointer; }
+  .row:hover { background:rgba(151,20,77,0.02); }
+
+  /* TABS */
+  .tabs { display:flex; gap:0; border-bottom:1px solid var(--line); margin-bottom:14px; }
+  .tab {
+    padding:8px 14px; font-size:12px; font-weight:500; color:var(--ink3);
+    cursor:pointer; border-bottom:2px solid transparent;
+    display:flex; align-items:center; gap:6px;
+  }
+  .tab.active { color:var(--maroon); border-bottom-color:var(--maroon); font-weight:600; }
+
+  /* TOGGLE */
+  .toggle {
+    width:36px; height:20px; border-radius:10px; background:var(--line);
+    cursor:pointer; position:relative; transition:background .2s;
+  }
+  .toggle::after {
+    content:''; position:absolute; top:2px; left:2px;
+    width:16px; height:16px; border-radius:50%; background:var(--white);
+    transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,0.15);
+  }
+  .toggle.on { background:var(--green); }
+  .toggle.on::after { transform:translateX(16px); }
+
+  /* FIELDS */
+  .field { margin-bottom:12px; }
+  .field label { display:block; font-size:11px; font-weight:600; color:var(--ink2); margin-bottom:4px; }
+  .field input, .field select, .field textarea {
+    width:100%; border:1px solid var(--line); border-radius:var(--radius);
+    padding:8px 10px; font-family:inherit; font-size:12px; color:var(--ink);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline:none; border-color:var(--maroon); }
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  /* MODALS */
+  .modal-bg {
+    position:fixed; inset:0; z-index:9999;
+    background:rgba(0,0,0,0.35);
+    display:none; place-items:center;
+  }
+  .modal-bg.show { display:grid; }
+  .modal {
+    background:var(--white); border-radius:var(--radius-lg);
+    width:480px; max-width:90vw; max-height:85vh;
+    overflow:hidden; display:flex; flex-direction:column;
+    box-shadow:0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal.lg { width:640px; }
+  .modal-head {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 20px; border-bottom:1px solid var(--line);
+  }
+  .modal-title { font-size:15px; font-weight:700; }
+  .modal-body { padding:20px; overflow-y:auto; flex:1; }
+  .modal-foot { padding:14px 20px; border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:24px; right:24px; z-index:99999;
+    background:var(--ink); color:#fff; border-radius:var(--radius);
+    padding:10px 16px; display:none;
+    box-shadow:0 8px 24px rgba(0,0,0,0.15);
+    font-size:12px;
+  }
+  .toast.show { display:block; animation:fadeIn .2s; }
+  .toast .ti { font-weight:700; font-size:12px; }
+  .toast .msg-text { color:rgba(255,255,255,0.8); font-size:11px; margin-top:2px; }
+
+  /* AI SPLASH */
+  .ai-splash {
+    background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-lg); padding:24px; margin-bottom:16px;
+    border-left:4px solid var(--maroon);
+  }
+  .ai-splash-title { font-size:16px; font-weight:700; color:var(--ink); }
+  .ai-splash-sub { color:var(--ink2); font-size:12px; margin-top:4px; }
+  .ai-splash-stats { display:flex; gap:32px; margin-top:16px; }
+  .ais-stat .v { font-size:22px; font-weight:700; color:var(--maroon); }
+  .ais-stat .l { font-size:10px; color:var(--ink3); text-transform:uppercase; letter-spacing:0.5px; }
+
+  /* HEATMAP */
+  .heatmap { display:grid; grid-template-columns:auto repeat(24, 1fr); gap:2px; font-size:9px; color:var(--ink3); }
+  .hm-cell { aspect-ratio:1; border-radius:2px; cursor:pointer; }
+  .hm-h { display:grid; place-items:center; font-size:9px; }
+
+  /* QUEUE */
+  .queue-list { max-height:280px; overflow-y:auto; }
+  .q-item {
+    display:flex; align-items:center; gap:10px; padding:8px 0;
+    border-bottom:1px solid var(--line2); cursor:pointer;
+  }
+  .q-item:hover { background:var(--line2); margin:0 -18px; padding:8px 18px; }
+  .msg-avi {
+    width:32px; height:32px; border-radius:50%; background:var(--line2);
+    display:grid; place-items:center; font-size:10px; font-weight:600;
+    color:var(--ink2); flex-shrink:0;
+  }
+  .q-info { flex:1; min-width:0; }
+  .q-name { font-size:12px; font-weight:600; }
+  .q-msg { font-size:11px; color:var(--ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .q-wait { font-size:11px; font-weight:600; text-align:right; white-space:nowrap; }
+  .q-wait.ok { color:var(--green); }
+  .q-wait.warn { color:var(--amber); }
+  .q-wait.danger { color:var(--red); }
+
+  /* LEGEND */
+  .legend { display:flex; gap:14px; font-size:10px; color:var(--ink3); }
+  .legend-dot { display:inline-flex; align-items:center; gap:5px; }
+  .legend-dot::before { content:''; width:8px; height:8px; border-radius:2px; }
+  .legend-dot.maroon::before { background:var(--maroon); }
+  .legend-dot.gold::before { background:var(--gold); }
+  .legend-dot.green::before { background:var(--green); }
+  .legend-dot.blue::before { background:var(--blue); }
+
+  /* CONVERSATION LAYOUT */
+  .conv-layout { display:grid; grid-template-columns:280px 1fr 280px; gap:0; height:calc(100vh - 52px); margin:-24px; }
+  .conv-list-card { border-radius:0; border-top:none; border-bottom:none; border-left:none; }
+  .conv-msgs-card { border-radius:0; border:none; display:flex; flex-direction:column; }
+  .conv-side-card { border-radius:0; border-top:none; border-bottom:none; border-right:none; overflow-y:auto; }
+  .conv-list-head { padding:12px 14px; border-bottom:1px solid var(--line); }
+  .conv-filter {
+    width:100%; border:1px solid var(--line); border-radius:var(--radius);
+    padding:7px 10px; font-family:inherit; font-size:12px;
+  }
+  .conv-filter:focus { outline:none; border-color:var(--maroon); }
+  .conv-list { overflow-y:auto; }
+  .conv-item {
+    padding:12px 14px; border-bottom:1px solid var(--line2); cursor:pointer;
+    display:flex; gap:10px;
+  }
+  .conv-item:hover { background:var(--line2); }
+  .conv-item.active { background:rgba(151,20,77,0.04); border-left:3px solid var(--maroon); }
+  .conv-item .info { flex:1; min-width:0; }
+  .conv-item .name { font-size:12px; font-weight:600; display:flex; justify-content:space-between; }
+  .conv-item .name .time { font-weight:400; color:var(--ink3); font-size:10px; }
+  .conv-item .preview { font-size:11px; color:var(--ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+  .conv-item .tags { display:flex; gap:4px; margin-top:4px; }
+
+  /* Conv messages area */
+  .conv-head {
+    padding:12px 18px; border-bottom:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .conv-head-info { display:flex; align-items:center; gap:10px; }
+  .conv-cust-name { font-size:14px; font-weight:700; }
+  .conv-cust-sub { font-size:11px; color:var(--ink3); }
+  .conv-msgs { flex:1; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:12px; }
+  .msg-bubble { max-width:75%; padding:10px 14px; border-radius:12px; font-size:12.5px; line-height:1.5; }
+  .msg-from-them { align-self:flex-start; background:var(--line2); color:var(--ink); border-radius:12px 12px 12px 4px; }
+  .msg-from-me { align-self:flex-end; background:var(--maroon); color:#fff; border-radius:12px 12px 4px 12px; }
+  .msg-from-bot { align-self:flex-start; background:#fff; border:1px solid var(--line); color:var(--ink); border-radius:12px 12px 12px 4px; }
+  .msg-who { font-size:9px; color:var(--ink3); margin-top:4px; }
+
+  /* Composer */
+  .composer { border-top:1px solid var(--line); padding:12px 18px; }
+  .composer-tools { display:flex; gap:4px; margin-bottom:8px; flex-wrap:wrap; }
+  .composer-tool {
+    padding:4px 10px; border:1px solid var(--line); border-radius:var(--radius);
+    font-size:11px; cursor:pointer; background:var(--white); font-family:inherit;
+    color:var(--ink2);
+  }
+  .composer-tool:hover { border-color:var(--maroon); color:var(--maroon); }
+  .composer-area { display:flex; gap:8px; }
+  .composer-area textarea {
+    flex:1; border:1px solid var(--line); border-radius:var(--radius);
+    padding:8px 10px; font-family:inherit; font-size:12px; resize:none; height:42px;
+  }
+  .composer-area textarea:focus { outline:none; border-color:var(--maroon); }
+
+  /* Side panel for conv */
+  .side-section { margin-bottom:18px; }
+  .side-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--ink3); margin-bottom:8px; }
+  .side-row {
+    display:flex; justify-content:space-between; padding:5px 0;
+    border-bottom:1px solid var(--line2); font-size:11px;
+  }
+  .side-row .k { color:var(--ink3); }
+  .side-row .v { font-weight:600; color:var(--ink); }
+  .ai-suggest {
+    padding:10px; border:1px solid var(--line); border-radius:var(--radius);
+    margin-bottom:8px; cursor:pointer;
+  }
+  .ai-suggest:hover { border-color:var(--maroon); }
+  .ai-suggest .lab { font-size:9px; font-weight:700; color:var(--maroon); margin-bottom:3px; }
+  .ai-suggest .txt { font-size:11px; color:var(--ink2); }
+
+  /* SENTIMENT */
+  .sentiment-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line2); }
+  .sent-name { width:120px; font-size:12px; font-weight:600; flex-shrink:0; }
+  .sent-bar { flex:1; display:flex; height:14px; border-radius:3px; overflow:hidden; }
+  .sent-pos { background:var(--green); }
+  .sent-neu { background:var(--line); }
+  .sent-neg { background:var(--red); }
+  .sent-num { width:36px; text-align:right; font-size:11px; font-weight:600; color:var(--green); }
+
+  /* AGENTS */
+  .agent-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  .agent-tile {
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; cursor:pointer;
+  }
+  .agent-tile:hover { border-color:var(--ink3); }
+  .at-head { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .at-avi {
+    width:36px; height:36px; border-radius:50%;
+    display:grid; place-items:center;
+    font-size:11px; font-weight:700; color:#fff;
+  }
+  .at-avi.online { background:var(--green); }
+  .at-avi.busy { background:var(--amber); }
+  .at-avi.away { background:var(--ink3); }
+  .at-avi.off { background:var(--line); color:var(--ink3); }
+  .at-name { font-size:12px; font-weight:600; }
+  .at-role { font-size:10px; color:var(--ink3); }
+  .at-stats { display:flex; gap:12px; }
+  .at-stat { font-size:10px; color:var(--ink3); }
+  .at-stat strong { display:block; font-size:13px; color:var(--ink); }
+
+  /* ESCALATION MATRIX */
+  .matrix {
+    display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr 1fr; gap:0;
+  }
+  .mx-cell {
+    padding:12px; border:1px solid var(--line); font-size:12px;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .mx-cell.head { font-size:10px; font-weight:700; text-transform:uppercase; color:var(--ink3); background:var(--line2); }
+  .mx-cell.label { font-weight:600; font-size:12px; }
+  .mx-time { font-weight:700; font-size:13px; }
+  .mx-time.fast { color:var(--red); }
+  .mx-time.med { color:var(--amber); }
+  .mx-time.slow { color:var(--green); }
+  .sla-bar { height:4px; background:var(--line2); border-radius:2px; overflow:hidden; margin-top:4px; }
+  .sla-fill { height:100%; border-radius:2px; }
+  .sla-fill.bad { background:var(--red); }
+  .sla-fill.warn { background:var(--amber); }
+  .sla-fill.ok { background:var(--green); }
+
+  /* AUTOMATIONS */
+  .auto-card {
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; margin-bottom:10px;
+  }
+  .auto-head { display:flex; justify-content:space-between; align-items:center; }
+  .auto-name { font-size:12px; font-weight:600; }
+  .auto-flow { display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:10px; }
+  .flow-step { font-size:10px; padding:3px 8px; background:var(--line2); border-radius:4px; }
+  .flow-arrow { color:var(--ink3); font-size:11px; }
+
+  /* KB */
+  .kb-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  .kb-tile {
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; cursor:pointer;
+  }
+  .kb-tile:hover { border-color:var(--maroon); }
+  .kb-tile .cat { font-size:9px; font-weight:700; color:var(--maroon); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+  .kb-tile .ti { font-size:12px; font-weight:600; color:var(--ink); margin-bottom:8px; line-height:1.4; }
+  .kb-tile .me { font-size:10px; color:var(--ink3); display:flex; gap:10px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="brand-mark">A</div>
+        <div class="brand-text">
+          <div class="name">Axis Bank</div>
+          <div class="sub">CX Platform</div>
+        </div>
+      </div>
+      <div class="brand-tag">"dil se open"</div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-label">Workspace</div>
+        <div class="nav-item active" data-page="dashboard">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          Dashboard
+        </div>
+        <div class="nav-item" data-page="inbox">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Conversations <span class="badge">47</span>
+        </div>
+        <div class="nav-item" data-page="tickets">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M9 5v14"/></svg>
+          Tickets <span class="badge">128</span>
+        </div>
+        <div class="nav-item" data-page="customers">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Customers
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Intelligence</div>
+        <div class="nav-item" data-page="ai">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.3 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8z"/></svg>
+          AI Copilot
+        </div>
+        <div class="nav-item" data-page="analytics">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 3 5-5"/></svg>
+          Analytics
+        </div>
+        <div class="nav-item" data-page="sentiment">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9h.01M15 9h.01M8 14s1.5 2 4 2 4-2 4-2"/></svg>
+          Voice of Customer
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Operations</div>
+        <div class="nav-item" data-page="agents">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M3 21v-1a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v1"/></svg>
+          Agents
+        </div>
+        <div class="nav-item" data-page="escalation">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 22h20z"/><path d="M12 9v5M12 18v.01"/></svg>
+          Escalation Matrix
+        </div>
+        <div class="nav-item" data-page="automation">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 8v6M4.93 4.93l4.24 4.24m5.66 5.66l4.24 4.24M2 12h6m8 0h6M4.93 19.07l4.24-4.24m5.66-5.66l4.24-4.24"/></svg>
+          Automations
+        </div>
+        <div class="nav-item" data-page="kb">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          Knowledge Base
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Compliance</div>
+        <div class="nav-item" data-page="audit">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Audit
+        </div>
+        <div class="nav-item" data-page="settings">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="agent-card" onclick="showToast('Profile','Opening agent profile')">
+        <div class="avatar">SK</div>
+        <div class="agent-info">
+          <div class="nm">Surjeet Kumar</div>
+          <div class="rl">CX Operations Lead</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumbs">
+        <span class="h" id="crumbTitle">Dashboard</span>
+        <span class="sep">/</span>
+        <span class="sub" id="crumbSub">Overview</span>
+      </div>
+      <div class="search">
+        <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input placeholder="Search tickets, customers, accounts..." onclick="openSearch()"/>
+        <kbd>Ctrl+K</kbd>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" title="Notifications" onclick="openModal('notifModal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="top-divider"></div>
+        <button class="btn ghost sm" onclick="openModal('newTicketModal')">+ New Ticket</button>
+        <button class="btn sm" onclick="document.querySelector('[data-page=\'inbox\']').click()">Open Inbox</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="ai-splash">
+          <div class="ai-splash-title">Good afternoon, Surjeet</div>
+          <div class="ai-splash-sub">AI Copilot resolved 1,247 conversations without agent intervention. 4 high-priority escalations need attention.</div>
+          <div class="ai-splash-stats">
+            <div class="ais-stat"><div class="v">94.2%</div><div class="l">CSAT Today</div></div>
+            <div class="ais-stat"><div class="v">2m 14s</div><div class="l">Avg First Response</div></div>
+            <div class="ais-stat"><div class="v">82%</div><div class="l">AI Resolution</div></div>
+            <div class="ais-stat"><div class="v">+18%</div><div class="l">vs Last Week</div></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi" onclick="goPage('inbox')">
+            <div class="kpi-accent"></div>
+            <div class="kpi-label">Open Conversations</div>
+            <div class="kpi-value">347 <span class="unit">live</span></div>
+            <div class="kpi-foot"><span class="delta up">+12%</span> vs yesterday</div>
+            <canvas class="kpi-spark" id="spark1"></canvas>
+          </div>
+          <div class="kpi gold" onclick="goPage('tickets')">
+            <div class="kpi-accent"></div>
+            <div class="kpi-label">Tickets in Queue</div>
+            <div class="kpi-value">128</div>
+            <div class="kpi-foot"><span class="delta down">-8%</span> SLA risk: 7</div>
+            <canvas class="kpi-spark" id="spark2"></canvas>
+          </div>
+          <div class="kpi green">
+            <div class="kpi-accent"></div>
+            <div class="kpi-label">CSAT (24h)</div>
+            <div class="kpi-value">4.7 <span class="unit">/ 5</span></div>
+            <div class="kpi-foot"><span class="delta up">+0.3</span> 2,418 responses</div>
+            <canvas class="kpi-spark" id="spark3"></canvas>
+          </div>
+          <div class="kpi amber" onclick="goPage('escalation')">
+            <div class="kpi-accent"></div>
+            <div class="kpi-label">Escalations</div>
+            <div class="kpi-value">14</div>
+            <div class="kpi-foot"><span class="delta down">4 critical</span> Action needed</div>
+            <canvas class="kpi-spark" id="spark4"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div><div class="card-title">Conversation Volume by Channel</div><div class="card-sub">Last 24 hours</div></div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div class="legend">
+                  <span class="legend-dot maroon">App</span>
+                  <span class="legend-dot gold">Web</span>
+                  <span class="legend-dot green">WhatsApp</span>
+                  <span class="legend-dot blue">Email</span>
+                </div>
+                <span class="pill live">Live</span>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="volChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div><div class="card-title">Live Queue</div><div class="card-sub">Customers waiting now</div></div>
+              <button class="btn xs ghost" onclick="goPage('inbox')">View all</button>
+            </div>
+            <div class="queue-list" id="liveQueue"></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Resolution Mix</div><div class="card-sub">AI vs Agent</div></div></div>
+            <div class="chart-wrap sm"><canvas id="resChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Top Intents</div><div class="card-sub">What customers asked</div></div></div>
+            <div id="intents"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">SLA Health</div><div class="card-sub">Active SLAs by priority</div></div></div>
+            <div id="slaList"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Conversation Heatmap</div><div class="card-sub">Density by hour/day (last 7 days)</div></div></div>
+            <div id="heatmap"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Recent Activity</div><div class="card-sub">All channels</div></div><span class="pill live">Live</span></div>
+            <div id="activityFeed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INBOX -->
+      <div class="page" id="page-inbox">
+        <div class="conv-layout">
+          <div class="card conv-list-card">
+            <div class="conv-list-head"><input class="conv-filter" placeholder="Filter conversations..." oninput="filterConvs(this.value)"/></div>
+            <div class="tabs" style="padding:0 14px;margin-bottom:0">
+              <div class="tab active" onclick="setConvTab(this,'all')">All <span style="color:var(--ink3);font-weight:400">47</span></div>
+              <div class="tab" onclick="setConvTab(this,'mine')">Mine <span style="color:var(--ink3);font-weight:400">12</span></div>
+              <div class="tab" onclick="setConvTab(this,'unassigned')">Unassigned <span style="color:var(--ink3);font-weight:400">9</span></div>
+            </div>
+            <div class="conv-list" id="convList"></div>
+          </div>
+          <div class="card conv-msgs-card">
+            <div class="conv-head">
+              <div class="conv-head-info">
+                <div class="msg-avi" style="width:38px;height:38px;font-size:12px">PS</div>
+                <div>
+                  <div class="conv-cust-name" id="convCustName">Priya Sharma</div>
+                  <div class="conv-cust-sub" id="convCustSub">Burgundy Customer, Delhi, CIF 70442198</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn xs ghost" onclick="openModal('escalateModal')">Escalate</button>
+                <button class="btn xs ghost" onclick="showToast('Transfer','Select agent or team')">Transfer</button>
+                <button class="btn xs ghost" onclick="showToast('Resolved','Conversation marked resolved')">Resolve</button>
+              </div>
+            </div>
+            <div class="conv-msgs" id="convMsgs"></div>
+            <div class="composer">
+              <div class="composer-tools">
+                <button class="composer-tool" onclick="insertReply('Thank you for reaching out. I understand your concern. Let me look into this for you right away.')">Greeting</button>
+                <button class="composer-tool" onclick="insertReply('Could you please share your registered mobile number for verification?')">Verify</button>
+                <button class="composer-tool" onclick="insertReply('I have raised a service request. Reference: SR-' + Math.floor(Math.random()*900000+100000))">SR Raised</button>
+                <button class="composer-tool" onclick="showToast('AI Suggest','Generating reply...')">AI Suggest</button>
+              </div>
+              <div class="composer-area">
+                <textarea id="composer" placeholder="Type your reply..."></textarea>
+                <button class="btn" onclick="sendReply()">Send</button>
+              </div>
+            </div>
+          </div>
+          <div class="card conv-side-card">
+            <div class="side-section">
+              <div class="side-label">Customer 360</div>
+              <div class="side-row"><span class="k">Since</span><span class="v">Mar 2018</span></div>
+              <div class="side-row"><span class="k">Segment</span><span class="v" style="color:var(--maroon)">Burgundy</span></div>
+              <div class="side-row"><span class="k">LTV</span><span class="v">Rs 87.4 L</span></div>
+              <div class="side-row"><span class="k">Products</span><span class="v">5 active</span></div>
+              <div class="side-row"><span class="k">CSAT</span><span class="v" style="color:var(--green)">4.8/5</span></div>
+              <div class="side-row"><span class="k">RM</span><span class="v">Anjali Mehta</span></div>
+            </div>
+            <div class="side-section">
+              <div class="side-label">AI Suggestions</div>
+              <div class="ai-suggest" onclick="insertReply('I see your debit card transaction of Rs 15,000 at Amazon on 14 Apr is showing as pending. Per RBI guidelines, pending authorisations auto-reverse within 5 working days. I have raised dispute SR-882144. Provisional credit will be processed within 7 working days.')">
+                <div class="lab">RECOMMENDED REPLY</div>
+                <div class="txt">Acknowledge dispute, raise SR, set provisional credit timeline (7 days per RBI).</div>
+              </div>
+              <div class="ai-suggest" onclick="showToast('Action','Transaction lookup opened')">
+                <div class="lab">NEXT BEST ACTION</div>
+                <div class="txt">Pull transaction TXN-447821 details from core banking</div>
+              </div>
+            </div>
+            <div class="side-section">
+              <div class="side-label">Conversation Insight</div>
+              <div class="side-row"><span class="k">Sentiment</span><span class="v" style="color:var(--amber)">Neutral to frustrated</span></div>
+              <div class="side-row"><span class="k">Intent</span><span class="v">Transaction Dispute</span></div>
+              <div class="side-row"><span class="k">Urgency</span><span class="v" style="color:var(--red)">High</span></div>
+              <div class="side-row"><span class="k">Churn Risk</span><span class="v">Low (12%)</span></div>
+            </div>
+            <div class="side-section">
+              <div class="side-label">Tags</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap">
+                <span class="pill">debit-card</span><span class="pill">dispute</span><span class="pill">amazon</span><span class="pill">burgundy-vip</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TICKETS -->
+      <div class="page" id="page-tickets">
+        <div class="page-head"><div><div class="page-title">Tickets</div><div class="page-sub">128 active service requests, 7 at SLA risk</div></div>
+        <div class="page-actions"><button class="btn ghost sm" onclick="showToast('Export','CSV downloading')">Export</button><button class="btn sm" onclick="openModal('newTicketModal')">+ New Ticket</button></div></div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+          <div class="kpi"><div class="kpi-accent"></div><div class="kpi-label">All Tickets</div><div class="kpi-value">128</div><div class="kpi-foot">All channels</div></div>
+          <div class="kpi" style="--maroon:var(--blue)"><div class="kpi-accent" style="background:var(--blue)"></div><div class="kpi-label">Open</div><div class="kpi-value">52</div><div class="kpi-foot">Awaiting agent</div></div>
+          <div class="kpi amber"><div class="kpi-accent"></div><div class="kpi-label">In Progress</div><div class="kpi-value">41</div><div class="kpi-foot">Being worked</div></div>
+          <div class="kpi green"><div class="kpi-accent"></div><div class="kpi-label">Resolved (24h)</div><div class="kpi-value">218</div><div class="kpi-foot">Avg 4h 12m</div></div>
+          <div class="kpi" style="--maroon:var(--red)"><div class="kpi-accent" style="background:var(--red)"></div><div class="kpi-label">Escalated</div><div class="kpi-value">14</div><div class="kpi-foot">Action needed</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">Active Tickets</div><div class="card-sub">Click any row to open detail</div></div>
+          <div class="tabs" style="margin:0;border:none"><div class="tab active" onclick="setTktTab(this,'all')">All</div><div class="tab" onclick="setTktTab(this,'p1')">P1 Only</div><div class="tab" onclick="setTktTab(this,'sla')">SLA Risk</div><div class="tab" onclick="setTktTab(this,'mine')">Mine</div></div></div>
+          <div class="table-wrap">
+            <table id="tktTable"><thead><tr><th>ID</th><th>Subject</th><th>Customer</th><th>Channel</th><th>Priority</th><th>Status</th><th>Assignee</th><th>SLA</th><th>Created</th></tr></thead><tbody id="tktBody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOMERS -->
+      <div class="page" id="page-customers">
+        <div class="page-head"><div><div class="page-title">Customers</div><div class="page-sub">4.2M total records</div></div>
+        <div class="page-actions"><button class="btn ghost sm" onclick="showToast('Segment','Opening segment builder')">+ Segment</button><button class="btn sm" onclick="showToast('Customer','Opening form')">+ Customer</button></div></div>
+        <div class="grid-3">
+          <div class="kpi"><div class="kpi-accent"></div><div class="kpi-label">Total Customers</div><div class="kpi-value">4.2M</div><div class="kpi-foot"><span class="delta up">+2.1%</span> MoM</div></div>
+          <div class="kpi gold"><div class="kpi-accent"></div><div class="kpi-label">Burgundy Members</div><div class="kpi-value">182k</div><div class="kpi-foot">Premium</div></div>
+          <div class="kpi green"><div class="kpi-accent"></div><div class="kpi-label">NPS Score</div><div class="kpi-value">62</div><div class="kpi-foot">Industry avg: 41</div></div>
+        </div>
+        <div class="card"><div class="card-head"><div><div class="card-title">Top Customers</div><div class="card-sub">By interaction volume, last 30 days</div></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Customer</th><th>CIF</th><th>Segment</th><th>City</th><th>Products</th><th>LTV</th><th>CSAT</th><th>Last Contact</th></tr></thead><tbody id="custBody"></tbody></table></div></div>
+      </div>
+
+      <!-- AI COPILOT -->
+      <div class="page" id="page-ai">
+        <div class="page-head"><div><div class="page-title">AI Copilot</div><div class="page-sub">Powered by Axis Aha</div></div>
+        <div class="page-actions"><button class="btn ghost sm" onclick="showToast('Train','Model retraining queued')">Retrain</button><button class="btn sm" onclick="openModal('newAutoModal')">+ New Skill</button></div></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-accent"></div><div class="kpi-label">AI Resolutions Today</div><div class="kpi-value">1,247</div><div class="kpi-foot"><span class="delta up">+22%</span></div></div>
+          <div class="kpi gold"><div class="kpi-accent"></div><div class="kpi-label">Containment Rate</div><div class="kpi-value">82%</div><div class="kpi-foot">Target: 75%</div></div>
+          <div class="kpi green"><div class="kpi-accent"></div><div class="kpi-label">Cost Saved</div><div class="kpi-value">Rs 4.7L</div><div class="kpi-foot">vs human-only</div></div>
+          <div class="kpi amber"><div class="kpi-accent"></div><div class="kpi-label">AI CSAT</div><div class="kpi-value">4.5/5</div><div class="kpi-foot">Bot-only convos</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><div><div class="card-title">AI Skills</div><div class="card-sub">Trained intents</div></div></div><div id="skillList"></div></div>
+          <div class="card"><div class="card-head"><div><div class="card-title">Model Performance</div><div class="card-sub">Last 30 days</div></div></div><div class="chart-wrap"><canvas id="aiPerf"></canvas></div></div>
+        </div>
+        <div class="card"><div class="card-head"><div><div class="card-title">AI-Resolved Conversations</div></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Conv ID</th><th>Customer</th><th>Intent</th><th>Resolution</th><th>Confidence</th><th>CSAT</th><th>Time</th></tr></thead><tbody>
+          <tr class="row" onclick="goPage('inbox')"><td><span class="id-tag">CV-89421</span></td><td>Rajesh Kumar</td><td>Balance Inquiry</td><td>Provided balance via secure link</td><td><strong>98%</strong></td><td>5/5</td><td>2m ago</td></tr>
+          <tr class="row" onclick="goPage('inbox')"><td><span class="id-tag">CV-89420</span></td><td>Anita Desai</td><td>Card Block</td><td>Blocked card, sent replacement link</td><td><strong>96%</strong></td><td>5/5</td><td>4m ago</td></tr>
+          <tr class="row" onclick="goPage('inbox')"><td><span class="id-tag">CV-89418</span></td><td>Vikram Singh</td><td>Cheque Status</td><td>Cleared status confirmed</td><td><strong>99%</strong></td><td>4/5</td><td>6m ago</td></tr>
+          <tr class="row" onclick="goPage('inbox')"><td><span class="id-tag">CV-89415</span></td><td>Meena Iyer</td><td>FD Booking</td><td>Booked Rs 2L FD @ 7.1% / 18m</td><td><strong>92%</strong></td><td>5/5</td><td>11m ago</td></tr>
+          <tr class="row" onclick="goPage('inbox')"><td><span class="id-tag">CV-89412</span></td><td>Arun Patel</td><td>Loan EMI Query</td><td>EMI breakup PDF emailed</td><td><strong>94%</strong></td><td>5/5</td><td>15m ago</td></tr>
+        </tbody></table></div></div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="page" id="page-analytics">
+        <div class="page-head"><div><div class="page-title">Analytics</div><div class="page-sub">Operational metrics</div></div>
+        <div class="page-actions"><select style="border:1px solid var(--line);border-radius:var(--radius);padding:6px 10px;font-family:inherit;font-size:11px"><option>Last 7 days</option><option>Last 30 days</option><option>This quarter</option></select></div></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-accent"></div><div class="kpi-label">First Response Time</div><div class="kpi-value">2m 14s</div><div class="kpi-foot"><span class="delta up">-18s</span> faster</div></div>
+          <div class="kpi gold"><div class="kpi-accent"></div><div class="kpi-label">Avg Handle Time</div><div class="kpi-value">8m 42s</div><div class="kpi-foot">Target: 10m</div></div>
+          <div class="kpi green"><div class="kpi-accent"></div><div class="kpi-label">First Contact Resolution</div><div class="kpi-value">87%</div><div class="kpi-foot"><span class="delta up">+4%</span></div></div>
+          <div class="kpi amber"><div class="kpi-accent"></div><div class="kpi-label">SLA Adherence</div><div class="kpi-value">94.6%</div><div class="kpi-foot">Target: 95%</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><div><div class="card-title">Channel Performance</div></div></div><div class="chart-wrap"><canvas id="chanChart"></canvas></div></div>
+          <div class="card"><div class="card-head"><div><div class="card-title">Resolution Trend</div></div></div><div class="chart-wrap"><canvas id="resTrend"></canvas></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><div><div class="card-title">Issue Categories</div></div></div><div class="chart-wrap"><canvas id="catChart"></canvas></div></div>
+          <div class="card"><div class="card-head"><div><div class="card-title">Agent Productivity</div></div></div><div class="chart-wrap"><canvas id="agentChart"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- SENTIMENT -->
+      <div class="page" id="page-sentiment">
+        <div class="page-head"><div><div class="page-title">Voice of Customer</div><div class="page-sub">Sentiment and theme analysis</div></div></div>
+        <div class="kpi-grid">
+          <div class="kpi green"><div class="kpi-accent"></div><div class="kpi-label">Positive</div><div class="kpi-value">72%</div><div class="kpi-foot"><span class="delta up">+6%</span></div></div>
+          <div class="kpi"><div class="kpi-accent" style="background:var(--ink3)"></div><div class="kpi-label">Neutral</div><div class="kpi-value">19%</div><div class="kpi-foot">Stable</div></div>
+          <div class="kpi" style="--maroon:var(--red)"><div class="kpi-accent" style="background:var(--red)"></div><div class="kpi-label">Negative</div><div class="kpi-value">9%</div><div class="kpi-foot"><span class="delta up" style="background:rgba(15,138,79,0.08);color:var(--green)">-2%</span></div></div>
+          <div class="kpi gold"><div class="kpi-accent"></div><div class="kpi-label">NPS</div><div class="kpi-value">62</div><div class="kpi-foot">Promoters: 71%</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><div><div class="card-title">Sentiment Trend</div><div class="card-sub">Last 30 days</div></div></div><div class="chart-wrap"><canvas id="sentChart"></canvas></div></div>
+          <div class="card"><div class="card-head"><div><div class="card-title">Sentiment by Product</div></div></div><div id="sentByProduct"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><div><div class="card-title">Emerging Themes</div></div></div><div id="themes"></div></div>
+          <div class="card"><div class="card-head"><div><div class="card-title">Negative Mentions</div></div></div><div id="negMentions"></div></div>
+        </div>
+      </div>
+
+      <!-- AGENTS -->
+      <div class="page" id="page-agents">
+        <div class="page-head"><div><div class="page-title">Agents</div><div class="page-sub">142 agents, 89 online</div></div>
+        <div class="page-actions"><button class="btn sm" onclick="showToast('Agent','Opening invite form')">+ Invite Agent</button></div></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-accent"></div><div class="kpi-label">Online Now</div><div class="kpi-value">89 <span class="unit">/142</span></div><div class="kpi-foot">63% on shift</div></div>
+          <div class="kpi green"><div class="kpi-accent"></div><div class="kpi-label">Avg Tickets/Agent</div><div class="kpi-value">14.2</div><div class="kpi-foot">Today</div></div>
+          <div class="kpi gold"><div class="kpi-accent"></div><div class="kpi-label">Top CSAT Agent</div><div class="kpi-value" style="font-size:16px;padding-top:8px">Anjali Mehta</div><div class="kpi-foot">4.92/5</div></div>
+          <div class="kpi amber"><div class="kpi-accent"></div><div class="kpi-label">Coaching Flags</div><div class="kpi-value">7</div><div class="kpi-foot">Need attention</div></div>
+        </div>
+        <div class="card"><div class="card-head"><div><div class="card-title">Live Agent Status</div></div></div><div class="agent-grid" id="agentGrid"></div></div>
+      </div>
+
+      <!-- ESCALATION -->
+      <div class="page" id="page-escalation">
+        <div class="page-head"><div><div class="page-title">Escalation Matrix</div><div class="page-sub">SLA-bound auto-escalation rules</div></div>
+        <div class="page-actions"><button class="btn sm" onclick="openModal('escalateRuleModal')">+ Edit Matrix</button></div></div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head"><div><div class="card-title">Auto-Escalation Tiers</div><div class="card-sub">Tickets escalate automatically when SLA timers expire</div></div></div>
+          <div class="matrix">
+            <div class="mx-cell head">Priority / Tier</div><div class="mx-cell head">L1 Agent</div><div class="mx-cell head">L2 Senior</div><div class="mx-cell head">L3 Team Lead</div><div class="mx-cell head">L4 Nodal</div>
+            <div class="mx-cell label">P1 Critical<br><small style="font-weight:400;color:var(--ink3)">Fraud, block, large dispute</small></div>
+            <div class="mx-cell"><span class="mx-time fast">15 min</span><div class="sla-bar"><div class="sla-fill bad" style="width:90%"></div></div></div>
+            <div class="mx-cell"><span class="mx-time fast">30 min</span><div class="sla-bar"><div class="sla-fill bad" style="width:70%"></div></div></div>
+            <div class="mx-cell"><span class="mx-time med">1 hour</span><div class="sla-bar"><div class="sla-fill warn" style="width:50%"></div></div></div>
+            <div class="mx-cell"><span class="mx-time slow">4 hours</span><div class="sla-bar"><div class="sla-fill ok" style="width:30%"></div></div></div>
+            <div class="mx-cell label">P2 High<br><small style="font-weight:400;color:var(--ink3)">Failed txn, KYC, loans</small></div>
+            <div class="mx-cell"><span class="mx-time fast">1 hour</span><div class="sla-bar"><div class="sla-fill bad" style="width:80%"></div></div></div>
+            <div class="mx-cell"><span class="mx-time fast">4 hours</span><div class="sla-bar"><div class="sla-fill warn" style="width:60%"></div></div></div>
+            <div class="mx-cell"><span class="mx-time med">1 day</span><div class="sla-bar"><div class="sla-fill warn" style="width:45%"></div></div></div>
+            <div class="mx-cell"><span class="mx-time slow">3 days</span><div class="sla-bar"><div class="sla-fill ok" style="width:25%"></div></div></div>
+            <div class="mx-cell label">P3 Medium<br><small style="font-weight:400;color:var(--ink3)">General queries</small></div>
+            <div class="mx-cell"><span class="mx-time fast">4 hours</span></div><div class="mx-cell"><span class="mx-time med">1 day</span></div><div class="mx-cell"><span class="mx-time med">3 days</span></div><div class="mx-cell"><span class="mx-time slow">7 days</span></div>
+            <div class="mx-cell label">P4 Low<br><small style="font-weight:400;color:var(--ink3)">Information requests</small></div>
+            <div class="mx-cell"><span class="mx-time med">1 day</span></div><div class="mx-cell"><span class="mx-time med">3 days</span></div><div class="mx-cell"><span class="mx-time slow">5 days</span></div><div class="mx-cell"><span class="mx-time slow">10 days</span></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><div><div class="card-title">Currently Escalated</div></div></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Subject</th><th>Tier</th><th>Time at Tier</th><th>Action</th></tr></thead><tbody>
+            <tr class="row"><td><span class="id-tag">AXT-77891</span></td><td>UPI debit not credited</td><td><span class="status escalated">L3</span></td><td>2h 14m</td><td><button class="btn xs" onclick="showToast('Action','Routed to Nodal')">Route</button></td></tr>
+            <tr class="row"><td><span class="id-tag">AXT-77884</span></td><td>Credit card fraud Rs 84,000</td><td><span class="status escalated">L4</span></td><td>3h 02m</td><td><button class="btn xs" onclick="showToast('Action','Nodal contacted')">Resolve</button></td></tr>
+            <tr class="row"><td><span class="id-tag">AXT-77861</span></td><td>Home loan EMI failure</td><td><span class="status escalated">L2</span></td><td>1h 48m</td><td><button class="btn xs" onclick="showToast('Action','Senior assigned')">Assign</button></td></tr>
+            <tr class="row"><td><span class="id-tag">AXT-77822</span></td><td>NRI account dormant</td><td><span class="status escalated">L3</span></td><td>4h 10m</td><td><button class="btn xs" onclick="showToast('Action','NRI desk notified')">Route</button></td></tr>
+          </tbody></table></div></div>
+          <div class="card"><div class="card-head"><div><div class="card-title">Escalation Triggers</div></div></div>
+            <div class="auto-card"><div class="auto-head"><div class="auto-name">Negative Sentiment</div><div class="toggle on"></div></div><div style="font-size:11px;color:var(--ink3);margin-top:4px">Sentiment below -0.4, auto-escalate to L2</div></div>
+            <div class="auto-card"><div class="auto-head"><div class="auto-name">Burgundy Customer</div><div class="toggle on"></div></div><div style="font-size:11px;color:var(--ink3);margin-top:4px">All Burgundy tickets start at L2 with dedicated RM</div></div>
+            <div class="auto-card"><div class="auto-head"><div class="auto-name">Regulatory Keywords</div><div class="toggle on"></div></div><div style="font-size:11px;color:var(--ink3);margin-top:4px">"RBI", "Ombudsman", "legal notice" triggers Compliance alert</div></div>
+            <div class="auto-card"><div class="auto-head"><div class="auto-name">Repeat Contact (3+ in 24h)</div><div class="toggle on"></div></div><div style="font-size:11px;color:var(--ink3);margin-top:4px">Auto-escalate to L2 with full history</div></div>
+            <div class="auto-card"><div class="auto-head"><div class="auto-name">Fraud Indicators</div><div class="toggle on"></div></div><div style="font-size:11px;color:var(--ink3);margin-top:4px">Skip tiers, straight to L4 Fraud Ops + freeze account</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTOMATIONS -->
+      <div class="page" id="page-automation">
+        <div class="page-head"><div><div class="page-title">Automations</div><div class="page-sub">No-code workflows</div></div>
+        <div class="page-actions"><button class="btn sm" onclick="openModal('newAutoModal')">+ New Workflow</button></div></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-accent"></div><div class="kpi-label">Active Workflows</div><div class="kpi-value">34</div><div class="kpi-foot">8 categories</div></div>
+          <div class="kpi green"><div class="kpi-accent"></div><div class="kpi-label">Auto-Resolved Today</div><div class="kpi-value">1,247</div><div class="kpi-foot">No human touch</div></div>
+          <div class="kpi gold"><div class="kpi-accent"></div><div class="kpi-label">Hours Saved</div><div class="kpi-value">312h</div><div class="kpi-foot">This week</div></div>
+          <div class="kpi amber"><div class="kpi-accent"></div><div class="kpi-label">Errors</div><div class="kpi-value">3</div><div class="kpi-foot">Need review</div></div>
+        </div>
+        <div class="card"><div class="card-head"><div><div class="card-title">Active Workflows</div></div></div><div id="workflows"></div></div>
+      </div>
+
+      <!-- KNOWLEDGE BASE -->
+      <div class="page" id="page-kb">
+        <div class="page-head"><div><div class="page-title">Knowledge Base</div><div class="page-sub">2,184 articles</div></div>
+        <div class="page-actions"><input class="conv-filter" placeholder="Search articles..." style="max-width:280px;padding:6px 10px"><button class="btn sm" onclick="showToast('Article','Opening editor')">+ New Article</button></div></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-accent"></div><div class="kpi-label">Total Articles</div><div class="kpi-value">2,184</div><div class="kpi-foot">12 categories</div></div>
+          <div class="kpi green"><div class="kpi-accent"></div><div class="kpi-label">Self-Serve Deflection</div><div class="kpi-value">68%</div><div class="kpi-foot">Of website visits</div></div>
+          <div class="kpi gold"><div class="kpi-accent"></div><div class="kpi-label">Top Article</div><div class="kpi-value">42k</div><div class="kpi-foot">"How to block card"</div></div>
+          <div class="kpi amber"><div class="kpi-accent"></div><div class="kpi-label">Stale Articles</div><div class="kpi-value">28</div><div class="kpi-foot">Need refresh</div></div>
+        </div>
+        <div class="card"><div class="card-head"><div><div class="card-title">Most Used Articles</div></div></div><div class="kb-grid" id="kbGrid"></div></div>
+      </div>
+
+      <!-- AUDIT -->
+      <div class="page" id="page-audit">
+        <div class="page-head"><div><div class="page-title">Audit & Compliance</div><div class="page-sub">RBI Banking Ombudsman ready, DPDP Act compliant</div></div>
+        <div class="page-actions"><button class="btn ghost sm" onclick="showToast('Export','Compliance pack downloading')">Compliance Pack</button></div></div>
+        <div class="kpi-grid">
+          <div class="kpi green"><div class="kpi-accent"></div><div class="kpi-label">RBI SLA Adherence</div><div class="kpi-value">98.4%</div><div class="kpi-foot">Last 30 days</div></div>
+          <div class="kpi"><div class="kpi-accent"></div><div class="kpi-label">Recorded Calls</div><div class="kpi-value">12,481</div><div class="kpi-foot">100% compliant</div></div>
+          <div class="kpi gold"><div class="kpi-accent"></div><div class="kpi-label">PII Redactions</div><div class="kpi-value">8,442</div><div class="kpi-foot">Auto-applied</div></div>
+          <div class="kpi amber"><div class="kpi-accent"></div><div class="kpi-label">Open Issues</div><div class="kpi-value">2</div><div class="kpi-foot">Action needed</div></div>
+        </div>
+        <div class="card"><div class="card-head"><div><div class="card-title">Audit Log</div><div class="card-sub">Immutable, last 200 events</div></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Object</th><th>IP</th><th>Trace</th></tr></thead><tbody id="auditBody"></tbody></table></div></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="page-head"><div><div class="page-title">Settings</div><div class="page-sub">Platform configuration</div></div></div>
+        <div class="grid-3">
+          <div class="card"><div class="card-title" style="margin-bottom:8px">Channels</div><p style="font-size:12px;color:var(--ink3);margin-bottom:12px">Manage Web, App, WhatsApp, Email, Voice, Branch.</p><button class="btn ghost sm" onclick="showToast('Channels','Opening config')">Configure</button></div>
+          <div class="card"><div class="card-title" style="margin-bottom:8px">Roles & Permissions</div><p style="font-size:12px;color:var(--ink3);margin-bottom:12px">RBAC for agents, leads, supervisors, nodal officers.</p><button class="btn ghost sm" onclick="showToast('Roles','7 roles configured')">Manage</button></div>
+          <div class="card"><div class="card-title" style="margin-bottom:8px">SLA Templates</div><p style="font-size:12px;color:var(--ink3);margin-bottom:12px">Time, priority, business hours, RBI rules.</p><button class="btn ghost sm" onclick="goPage('escalation')">Open Matrix</button></div>
+          <div class="card"><div class="card-title" style="margin-bottom:8px">AI Configuration</div><p style="font-size:12px;color:var(--ink3);margin-bottom:12px">Tune model temperature, guardrails, fallback.</p><button class="btn ghost sm" onclick="goPage('ai')">Open AI</button></div>
+          <div class="card"><div class="card-title" style="margin-bottom:8px">Integrations</div><p style="font-size:12px;color:var(--ink3);margin-bottom:12px">Finacle, CRM Next, Salesforce, Twilio, WhatsApp Business.</p><button class="btn ghost sm" onclick="showToast('Integrations','12 connected')">View</button></div>
+          <div class="card"><div class="card-title" style="margin-bottom:8px">Branding</div><p style="font-size:12px;color:var(--ink3);margin-bottom:12px">Customize chatbot colors, voice, persona.</p><button class="btn ghost sm" onclick="showToast('Branding','Opening theme studio')">Customize</button></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="newTicketModal" onclick="if(event.target===this) closeModal('newTicketModal')">
+  <div class="modal"><div class="modal-head"><div class="modal-title">Create New Ticket</div><button class="icon-btn" onclick="closeModal('newTicketModal')">X</button></div>
+  <div class="modal-body">
+    <div class="field"><label>Customer</label><input value="Priya Sharma, CIF 70442198"/></div>
+    <div class="field-row"><div class="field"><label>Channel</label><select><option>Web Chat</option><option>WhatsApp</option><option>Email</option><option>Phone</option></select></div><div class="field"><label>Priority</label><select><option>P1</option><option>P2</option><option selected>P3</option><option>P4</option></select></div></div>
+    <div class="field"><label>Subject</label><input placeholder="Short description"/></div>
+    <div class="field"><label>Description</label><textarea rows="3" placeholder="Details..."></textarea></div>
+    <div class="field-row"><div class="field"><label>Assign To</label><select><option>Auto-assign (AI)</option><option>Anjali Mehta</option><option>Rahul Verma</option></select></div><div class="field"><label>SLA</label><input value="3 working days" disabled/></div></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost sm" onclick="closeModal('newTicketModal')">Cancel</button><button class="btn sm" onclick="closeModal('newTicketModal');showToast('Ticket Created','AXT-77926 raised')">Create Ticket</button></div></div>
+</div>
+
+<div class="modal-bg" id="escalateModal" onclick="if(event.target===this) closeModal('escalateModal')">
+  <div class="modal"><div class="modal-head"><div class="modal-title">Escalate Conversation</div><button class="icon-btn" onclick="closeModal('escalateModal')">X</button></div>
+  <div class="modal-body">
+    <div class="field"><label>Escalate To</label><select><option>L2 Senior Agent</option><option>L3 Team Lead</option><option>L4 Nodal Officer</option><option>L4 Fraud Ops</option></select></div>
+    <div class="field"><label>Reason</label><select><option>SLA breach risk</option><option>Burgundy VIP</option><option>Regulatory keywords</option><option>Customer requested supervisor</option><option>Repeat contact</option><option>Fraud suspected</option></select></div>
+    <div class="field"><label>Note</label><textarea rows="3">Burgundy customer. Disputed transaction not resolved. Sentiment turning negative.</textarea></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost sm" onclick="closeModal('escalateModal')">Cancel</button><button class="btn sm" onclick="closeModal('escalateModal');showToast('Escalated','Routed to Senior Agent, SLA reset to 30m')">Escalate Now</button></div></div>
+</div>
+
+<div class="modal-bg" id="newAutoModal" onclick="if(event.target===this) closeModal('newAutoModal')">
+  <div class="modal lg"><div class="modal-head"><div class="modal-title">New Workflow / AI Skill</div><button class="icon-btn" onclick="closeModal('newAutoModal')">X</button></div>
+  <div class="modal-body">
+    <div class="field"><label>Workflow Name</label><input placeholder="e.g. Auto-block lost card"/></div>
+    <div class="field"><label>Trigger</label><select><option>Customer message contains keyword</option><option>New ticket created</option><option>SLA timer expired</option><option>Sentiment drops below threshold</option></select></div>
+    <div class="field"><label>Conditions</label><textarea rows="2" placeholder="e.g. message contains 'lost card' AND customer is verified"></textarea></div>
+    <div class="field"><label>Actions</label><div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px"><span class="flow-step">Verify customer</span><span class="flow-arrow">-></span><span class="flow-step">Block card</span><span class="flow-arrow">-></span><span class="flow-step">Send SMS</span><span class="flow-arrow">-></span><span class="flow-step">Raise SR</span></div><button class="btn xs ghost">+ Add Action</button></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost sm" onclick="closeModal('newAutoModal')">Cancel</button><button class="btn sm" onclick="closeModal('newAutoModal');showToast('Workflow Saved','Now active')">Save & Activate</button></div></div>
+</div>
+
+<div class="modal-bg" id="notifModal" onclick="if(event.target===this) closeModal('notifModal')">
+  <div class="modal"><div class="modal-head"><div class="modal-title">Notifications</div><button class="icon-btn" onclick="closeModal('notifModal')">X</button></div>
+  <div class="modal-body" id="notifBody"></div></div>
+</div>
+
+<div class="modal-bg" id="custModal" onclick="if(event.target===this) closeModal('custModal')">
+  <div class="modal lg"><div class="modal-head"><div class="modal-title" id="custModalTitle">Customer Profile</div><button class="icon-btn" onclick="closeModal('custModal')">X</button></div>
+  <div class="modal-body" id="custModalBody"></div></div>
+</div>
+
+<div class="modal-bg" id="tktModal" onclick="if(event.target===this) closeModal('tktModal')">
+  <div class="modal lg"><div class="modal-head"><div class="modal-title" id="tktModalTitle">Ticket Detail</div><button class="icon-btn" onclick="closeModal('tktModal')">X</button></div>
+  <div class="modal-body" id="tktModalBody"></div>
+  <div class="modal-foot"><button class="btn ghost sm" onclick="closeModal('tktModal')">Close</button><button class="btn ghost sm" onclick="showToast('Note','Internal note saved')">+ Internal Note</button><button class="btn sm" onclick="closeModal('tktModal');showToast('Updated','Ticket updated')">Update Status</button></div></div>
+</div>
+
+<div id="toast" class="toast"><div class="ti"></div><div class="msg-text"></div></div>
+
+<script>
+/* DATA */
+const customers=[['Priya Sharma','70442198','Burgundy','Delhi',5,'Rs 87.4 L','4.8','2m ago'],['Rajesh Kumar','60224471','Priority','Mumbai',4,'Rs 42.1 L','4.6','12m ago'],['Anita Desai','71208845','Prestige','Bangalore',6,'Rs 28.3 L','4.7','1h ago'],['Vikram Singh','58791022','Burgundy','Pune',7,'Rs 1.2 Cr','4.9','3h ago'],['Meena Iyer','69014283','Liberty','Chennai',3,'Rs 6.8 L','4.5','5h ago'],['Arun Patel','72018844','Priority','Ahmedabad',5,'Rs 31.7 L','4.4','Yesterday'],['Sunita Rao','55981273','Burgundy','Hyderabad',4,'Rs 64.5 L','4.8','Yesterday'],['Karan Malhotra','71009922','Prestige','Gurgaon',6,'Rs 18.9 L','4.6','2 days ago']];
+const tickets=[['AXT-77925','Debit card declined at POS','Priya Sharma','wapp','p1','escalated','Anjali Mehta','12% left','2h ago'],['AXT-77891','UPI debit not credited back','Rajesh Kumar','app','p1','escalated','Disha Rao','5% left','3h ago'],['AXT-77884','Credit card fraud Rs 84,000','Anita Desai','call','p1','escalated','Fraud Ops','SLA breach','3h ago'],['AXT-77861','Home loan EMI debit failure','Vikram Singh','mail','p2','progress','Rahul Verma','60% left','5h ago'],['AXT-77845','FD premature closure','Meena Iyer','chat','p3','open','Auto-assign','85% left','6h ago'],['AXT-77822','NRI account dormant','Arun Patel','mail','p2','escalated','NRI Desk','22% left','8h ago'],['AXT-77810','Forex card not working Bangkok','Sunita Rao','wapp','p2','progress','Forex Team','45% left','9h ago'],['AXT-77792','SIP not debiting','Karan Malhotra','app','p3','open','Auto-assign','78% left','11h ago'],['AXT-77781','Cheque book delayed','Pooja Nair','chat','p4','progress','Branch Ops','92% left','12h ago'],['AXT-77754','Personal loan disbursement','Aakash Gupta','call','p2','open','Loans Team','55% left','14h ago'],['AXT-77721','Burgundy lounge issue','Neha Kapoor','wapp','p3','resolved','Anjali Mehta','Done','1 day ago'],['AXT-77698','Password reset','Suresh Reddy','chat','p4','resolved','AI Bot','Done','1 day ago']];
+const conversations=[{id:1,name:'Priya Sharma',sub:'Burgundy, Delhi',preview:'My debit card transaction at Amazon shows pending...',time:'2m',priority:'p1',channel:'wapp',unread:true},{id:2,name:'Rajesh Kumar',sub:'Priority, Mumbai',preview:'UPI payment failed but money got debited',time:'14m',priority:'p1',channel:'app',unread:true},{id:3,name:'Anita Desai',sub:'Prestige, Bangalore',preview:'I want to report fraudulent charges on credit card',time:'31m',priority:'p1',channel:'call',unread:true},{id:4,name:'Vikram Singh',sub:'Burgundy, Pune',preview:'Home loan EMI not debited yesterday',time:'1h',priority:'p2',channel:'mail',unread:false},{id:5,name:'Meena Iyer',sub:'Liberty, Chennai',preview:'Need to close my FD before maturity',time:'2h',priority:'p3',channel:'chat',unread:false},{id:6,name:'Arun Patel',sub:'Priority, Ahmedabad',preview:'NRI account dormant, need to reactivate',time:'3h',priority:'p2',channel:'mail',unread:false},{id:7,name:'Sunita Rao',sub:'Burgundy, Hyderabad',preview:'Forex card not accepted in Bangkok',time:'4h',priority:'p2',channel:'wapp',unread:false},{id:8,name:'Karan Malhotra',sub:'Prestige, Gurgaon',preview:'SIP for Axis Bluechip not debited this month',time:'6h',priority:'p3',channel:'app',unread:false}];
+const conversationMessages={1:[{from:'them',text:'Hi, I made a payment of Rs 15,000 at Amazon yesterday using my Axis debit card. The money got deducted but the order shows payment failed.',time:'10:42 AM'},{from:'bot',text:'Hello Priya, I am Aha, your Axis Bank assistant. I am sorry to hear about this. Let me pull up your transaction details.',time:'10:42 AM',who:'Aha Bot'},{from:'bot',text:'I can see transaction TXN-447821 of Rs 15,000 to AMAZON RETAIL on 14 Apr at 4:18 PM. Status shows AUTHORIZED but not yet captured by the merchant.',time:'10:43 AM',who:'Aha Bot'},{from:'them',text:'It has been more than 24 hours. When will I get my money back?',time:'10:45 AM'},{from:'bot',text:'Per RBI guidelines, pending authorisations auto-reverse within 5 working days if not captured. I am connecting you with a senior agent.',time:'10:46 AM',who:'Aha Bot'},{from:'me',text:'Hello Priya, this is Anjali from Axis Bank Burgundy desk. I have reviewed your case and am raising a dispute SR right now. You will get provisional credit within 7 working days.',time:'10:48 AM',who:'Anjali Mehta'},{from:'them',text:'Thank you. Please confirm the SR number.',time:'10:49 AM'}],2:[{from:'them',text:'I sent Rs 5000 via UPI to electricity board, money debited but bill still unpaid.',time:'9:22 AM'},{from:'bot',text:'Hi Rajesh, I can see UPI transaction UPI-RRN-447283992. Status shows DEBITED but no credit confirmation from beneficiary bank.',time:'9:22 AM',who:'Aha Bot'},{from:'them',text:'What should I do?',time:'9:25 AM'},{from:'bot',text:'I am raising auto-dispute. NPCI will reverse within T+1 working day. Reference: SR-882043',time:'9:26 AM',who:'Aha Bot'}],3:[{from:'them',text:'I see 3 transactions on my credit card I did not make. Block immediately.',time:'8:55 AM'},{from:'me',text:'Card blocked. Replacement in 4 working days. Filing FIR support pack now.',time:'8:57 AM',who:'Fraud Ops'}],4:[{from:'them',text:'Home loan EMI debit failed even though I have sufficient balance.',time:'Yesterday'}],5:[{from:'them',text:'What are the charges to break my FD before maturity?',time:'Yesterday'}],6:[{from:'them',text:'My NRI account has gone dormant. Need help reactivating.',time:'Yesterday'}],7:[{from:'them',text:'Forex card declined at multiple shops in Bangkok.',time:'Yesterday'}],8:[{from:'them',text:'SIP for Axis Bluechip did not debit this month.',time:'2 days ago'}]};
+const agents=[{n:'Anjali Mehta',r:'Sr. Agent, Burgundy',s:'online',tk:14,csat:4.92,ah:'7m'},{n:'Rahul Verma',r:'Agent, Loans',s:'online',tk:11,csat:4.74,ah:'9m'},{n:'Disha Rao',r:'Team Lead, Cards',s:'busy',tk:8,csat:4.81,ah:'12m'},{n:'Vikas Sharma',r:'Agent, Cards',s:'online',tk:16,csat:4.62,ah:'8m'},{n:'Pooja Nair',r:'Agent, NRI',s:'online',tk:9,csat:4.85,ah:'11m'},{n:'Aakash Gupta',r:'Agent, UPI',s:'away',tk:7,csat:4.55,ah:'10m'},{n:'Neha Kapoor',r:'Sr. Agent, Investments',s:'online',tk:13,csat:4.78,ah:'9m'},{n:'Suresh Reddy',r:'Agent, Forex',s:'online',tk:10,csat:4.69,ah:'8m'},{n:'Kavita Joshi',r:'Team Lead, Burgundy',s:'busy',tk:6,csat:4.91,ah:'15m'},{n:'Mohit Bansal',r:'Agent, General',s:'off',tk:0,csat:4.42,ah:'-'},{n:'Ritika Sen',r:'Agent, Mobile App',s:'online',tk:18,csat:4.71,ah:'7m'},{n:'Naveen Pillai',r:'Sr. Agent, Fraud Ops',s:'busy',tk:5,csat:4.88,ah:'22m'}];
+const skills=[{n:'Balance & Statement',acc:'98%',vol:'4,212/day',on:true},{n:'Card Block & Replacement',acc:'96%',vol:'1,847/day',on:true},{n:'UPI Transaction Dispute',acc:'94%',vol:'2,108/day',on:true},{n:'Cheque Status',acc:'99%',vol:'928/day',on:true},{n:'FD Booking & Closure',acc:'92%',vol:'612/day',on:true},{n:'Loan EMI / Foreclosure',acc:'90%',vol:'1,204/day',on:true},{n:'Forex Card Ops',acc:'93%',vol:'408/day',on:true},{n:'KYC & Document Update',acc:'88%',vol:'782/day',on:false}];
+const intents=[['Transaction Dispute',28],['Card Issues',22],['UPI / Payments',18],['Account Statement',12],['Loan Inquiry',9],['Forex / NRI',6],['Investments',5]];
+const slaItems=[{p:'P1',n:'Critical',open:14,breach:2,color:'bad'},{p:'P2',n:'High priority',open:34,breach:5,color:'warn'},{p:'P3',n:'Medium',open:52,breach:0,color:'ok'},{p:'P4',n:'Low',open:28,breach:0,color:'ok'}];
+const themes=[{t:'Cashback delay on Flipkart Axis card',m:482,change:'+34%'},{t:'UPI Lite limit increase',m:341,change:'+22%'},{t:'Home loan rate revision',m:218,change:'+12%'},{t:'WhatsApp banking onboarding friction',m:178,change:'+8%'},{t:'Forex card Bangkok merchant declines',m:104,change:'New'}];
+const negMentions=[{n:'Anita Desai',t:'Worst experience with credit card fraud handling. 3 days no response.',s:'-0.78'},{n:'Vikram K.',t:'Branch staff was rude during KYC update.',s:'-0.62'},{n:'Suresh M.',t:'EMI auto-debit failed, now charging penalty.',s:'-0.71'},{n:'Kavita J.',t:'Mobile app keeps logging me out since update.',s:'-0.55'}];
+const workflows=[{n:'Auto-block lost/stolen card',cat:'Cards',flow:['Keyword: lost/block','Verify OTP','Block card','SMS confirm','Raise SR'],on:true,runs:'1,847 today'},{n:'UPI dispute auto-raise',cat:'Payments',flow:['UPI failure','Pull RRN','Raise dispute','Notify','T+1 follow-up'],on:true,runs:'612 today'},{n:'High-value customer routing',cat:'CX',flow:['Customer = Burgundy','Skip queue','Assign Sr. agent','Notify RM'],on:true,runs:'124 today'},{n:'Dormant account reactivation',cat:'Accounts',flow:['Asks about dormant','Verify KYC','Reactivate','New cheque book'],on:true,runs:'48 today'},{n:'Fraud alert escalation',cat:'Risk',flow:['Fraud keywords','Skip tiers','L4 Fraud Ops','Freeze account','Call customer'],on:true,runs:'19 today'},{n:'Sentiment-based escalation',cat:'CX',flow:['Sentiment < -0.4','Pause AI','Notify lead','Reassign'],on:true,runs:'87 today'},{n:'Cheque status auto-reply',cat:'Accounts',flow:['Asks cheque status','Pull from core','Reply','Close conv'],on:false,runs:'paused'}];
+const kbArticles=[{c:'Cards',t:'How to block lost or stolen credit card',v:'42,184 views',u:'2 days ago'},{c:'UPI',t:'UPI payment fails but money debited',v:'38,021 views',u:'1 week ago'},{c:'Account',t:'How to update KYC online',v:'29,448 views',u:'2 weeks ago'},{c:'Loans',t:'EMI auto-debit failure resolution',v:'24,712 views',u:'3 days ago'},{c:'Forex',t:'Multi-Currency Forex Card reload',v:'19,884 views',u:'1 month ago'},{c:'Investments',t:'Start SIP via Axis Mobile App',v:'18,294 views',u:'5 days ago'},{c:'NRI',t:'NRO to NRE fund transfer process',v:'14,221 views',u:'2 weeks ago'},{c:'Burgundy',t:'Burgundy lounge eligibility & locations',v:'8,442 views',u:'1 week ago'}];
+const auditLog=[['10:42:18','anjali.mehta','Updated ticket','AXT-77925','10.21.4.18','tr-8829'],['10:41:55','aha-bot','Auto-resolved','CV-89421','--','tr-8828'],['10:40:12','disha.rao','Escalated to L3','AXT-77891','10.21.4.22','tr-8827'],['10:39:48','system','SLA breach alert','AXT-77884','--','tr-8826'],['10:38:21','anjali.mehta','Viewed customer 360','CIF-70442198','10.21.4.18','tr-8825'],['10:37:02','rahul.verma','Internal note','AXT-77861','10.21.4.31','tr-8824'],['10:36:14','aha-bot','PII redacted','TR-447821','--','tr-8823'],['10:35:55','system','Workflow triggered','WF-fraud-escalate','--','tr-8822'],['10:34:12','surjeet.kumar','Approved refund','AXT-77822','10.21.4.05','tr-8821'],['10:33:48','vikas.sharma','Resolved ticket','AXT-77721','10.21.4.55','tr-8820']];
+
+/* NAV */
+const navItems=document.querySelectorAll('.nav-item');
+navItems.forEach(item=>{item.addEventListener('click',()=>{navItems.forEach(i=>i.classList.remove('active'));item.classList.add('active');const page=item.dataset.page;if(page)goPage(page)})});
+function goPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  navItems.forEach(i=>{if(i.dataset.page===page)i.classList.add('active');else i.classList.remove('active')});
+  const titles={dashboard:['Dashboard','Overview'],inbox:['Conversations','Live inbox'],tickets:['Tickets','Service requests'],customers:['Customers','360 view'],ai:['AI Copilot','Intelligence'],analytics:['Analytics','Metrics'],sentiment:['Voice of Customer','Sentiment'],agents:['Agents','Workforce'],escalation:['Escalation Matrix','SLA rules'],automation:['Automations','Workflows'],kb:['Knowledge Base','Articles'],audit:['Audit','Compliance'],settings:['Settings','Configuration']};
+  document.getElementById('crumbTitle').textContent=titles[page][0];
+  document.getElementById('crumbSub').textContent=titles[page][1];
+  if(page==='inbox')initConvList();
+  document.querySelector('.content').scrollTop=0;
+}
+
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+let toastTimer;
+function showToast(title,msg){const t=document.getElementById('toast');t.querySelector('.ti').textContent=title;t.querySelector('.msg-text').textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
+function openSearch(){showToast('Search','Try: customer name, CIF, ticket ID')}
+
+/* SPARKLINES */
+function spark(id,color){const ctx=document.getElementById(id);if(!ctx)return;const data=Array.from({length:14},()=>Math.random()*30+10);new Chart(ctx,{type:'line',data:{labels:data.map((_,i)=>i),datasets:[{data,borderColor:color,borderWidth:1.5,fill:true,backgroundColor:color+'15',tension:0.4,pointRadius:0}]},options:{plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}},maintainAspectRatio:false}})}
+
+function gen(n,min,max){return Array.from({length:n},()=>Math.round(min+Math.random()*(max-min)))}
+function chartOpts(){return{plugins:{legend:{display:false},tooltip:{backgroundColor:'#1A1A1A',titleFont:{size:11,family:'Arial'},bodyFont:{size:11,family:'Arial'},padding:8,cornerRadius:4}},scales:{x:{grid:{display:false},ticks:{font:{size:10,family:'Arial'},color:'#999'}},y:{grid:{color:'#F0F0F0'},ticks:{font:{size:10,family:'Arial'},color:'#999'}}},maintainAspectRatio:false}}
+
+function buildDashboardCharts(){
+  spark('spark1','#97144D');spark('spark2','#C8A85A');spark('spark3','#0F8A4F');spark('spark4','#D97706');
+  const labels=Array.from({length:24},(_,i)=>i+':00');
+  new Chart(document.getElementById('volChart'),{type:'line',data:{labels,datasets:[{label:'App',data:gen(24,200,420),borderColor:'#97144D',backgroundColor:'rgba(151,20,77,0.08)',fill:true,tension:0.4,pointRadius:0,borderWidth:1.5},{label:'Web',data:gen(24,80,220),borderColor:'#C8A85A',backgroundColor:'rgba(200,168,90,0.1)',fill:true,tension:0.4,pointRadius:0,borderWidth:1.5},{label:'WhatsApp',data:gen(24,140,330),borderColor:'#0F8A4F',backgroundColor:'rgba(15,138,79,0.08)',fill:true,tension:0.4,pointRadius:0,borderWidth:1.5},{label:'Email',data:gen(24,40,140),borderColor:'#2563EB',backgroundColor:'rgba(37,99,235,0.06)',fill:true,tension:0.4,pointRadius:0,borderWidth:1.5}]},options:chartOpts()});
+  new Chart(document.getElementById('resChart'),{type:'doughnut',data:{labels:['AI Auto','Agent Assist','Agent Solo','Escalated'],datasets:[{data:[68,22,8,2],backgroundColor:['#97144D','#C8A85A','#2563EB','#D32F2F'],borderWidth:0}]},options:{plugins:{legend:{position:'right',labels:{font:{size:10,family:'Arial'},usePointStyle:true,pointStyle:'circle'}}},cutout:'68%',maintainAspectRatio:false}});
+  document.getElementById('intents').innerHTML=intents.map(([n,v])=>`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span>${n}</span><span style="color:var(--ink3)">${v}%</span></div><div style="height:4px;background:var(--line2);border-radius:2px;overflow:hidden"><div style="height:100%;width:${v*3}%;background:var(--maroon);border-radius:2px"></div></div></div>`).join('');
+  document.getElementById('slaList').innerHTML=slaItems.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2)"><div><div style="font-weight:600;font-size:12px"><span class="prio ${s.p.toLowerCase()}" style="margin-right:6px">${s.p}</span>${s.n}</div><div style="font-size:10px;color:var(--ink3);margin-top:2px">${s.open} open, ${s.breach} breached</div></div><div style="text-align:right"><div style="font-size:18px;font-weight:700;color:${s.color==='bad'?'var(--red)':s.color==='warn'?'var(--amber)':'var(--green)'}">${100-Math.round(s.breach/s.open*100)}%</div><div style="font-size:9px;color:var(--ink3)">on time</div></div></div>`).join('');
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];let hm='<div class="heatmap"><div></div>';for(let h=0;h<24;h++)hm+=`<div class="hm-h">${h}</div>`;days.forEach(d=>{hm+=`<div class="hm-h" style="text-align:right;padding-right:4px">${d}</div>`;for(let h=0;h<24;h++){const intensity=(h>=9&&h<=20?0.5+Math.random()*0.5:Math.random()*0.4);const r=151+Math.round((247-151)*(1-intensity));const g=20+Math.round((247-20)*(1-intensity));const b=77+Math.round((248-77)*(1-intensity));hm+=`<div class="hm-cell" style="background:rgb(${r},${g},${b})" title="${d} ${h}:00"></div>`}});hm+='</div>';document.getElementById('heatmap').innerHTML=hm;
+  const feed=[['Anjali Mehta','resolved AXT-77721','2m ago'],['Aha Bot','auto-resolved 18 conversations','5m ago'],['System','SLA breach risk on AXT-77884','7m ago'],['Vikas Sharma','responded to Priya Sharma on WhatsApp','9m ago'],['Surjeet Kumar','created workflow "Cashback delay handler"','12m ago'],['Customer feedback','5-star rating from Rajesh Kumar','15m ago'],['System','Bulk routed 24 cards tickets to Disha Rao','18m ago'],['AI','Detected new theme: "Bangkok forex declines"','21m ago']];
+  document.getElementById('activityFeed').innerHTML=feed.map(([n,t,tm])=>`<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:11px"><div style="flex:1"><strong style="color:var(--maroon)">${n}</strong> ${t}<div style="font-size:10px;color:var(--ink3);margin-top:2px">${tm}</div></div></div>`).join('');
+  const liveQ=[{n:'Priya Sharma',m:'Debit card declined at Amazon',w:'12s',cls:'ok',ch:'wapp'},{n:'Rahul Iyer',m:'Need to update address',w:'45s',cls:'ok',ch:'app'},{n:'Meena Singh',m:'Credit card limit increase',w:'1m 12s',cls:'warn',ch:'chat'},{n:'Vikram Patel',m:'Home loan top-up eligibility',w:'2m 31s',cls:'warn',ch:'mail'},{n:'Sunita Rao',m:'Forex card not working Bangkok',w:'3m 48s',cls:'danger',ch:'wapp'},{n:'Karan M.',m:'SIP not debiting',w:'4m 20s',cls:'danger',ch:'app'}];
+  document.getElementById('liveQueue').innerHTML=liveQ.map(q=>`<div class="q-item" onclick="goPage('inbox')"><div class="msg-avi">${q.n.split(' ').map(x=>x[0]).join('')}</div><div class="q-info"><div class="q-name">${q.n}</div><div class="q-msg">${q.m}</div></div><div class="q-wait ${q.cls}">${q.w}</div></div>`).join('');
+}
+
+function buildTickets(){
+  document.getElementById('tktBody').innerHTML=tickets.map(t=>`<tr class="row" onclick="openTicket('${t[0]}','${t[1]}','${t[2]}','${t[4]}','${t[5]}')"><td><span class="id-tag">${t[0]}</span></td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td><td><span class="prio ${t[4]}">${t[4].toUpperCase()}</span></td><td><span class="status ${t[5]}">${t[5]}</span></td><td>${t[6]}</td><td style="font-size:11px;font-weight:600;color:${t[7]==='SLA breach'?'var(--red)':t[7]==='Done'?'var(--green)':'var(--ink2)'}">${t[7]}</td><td style="color:var(--ink3)">${t[8]}</td></tr>`).join('');
+}
+function openTicket(id,sub,c,p,st){
+  document.getElementById('tktModalTitle').textContent=id+' - '+sub;
+  document.getElementById('tktModalBody').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="side-row"><span class="k">Customer</span><span class="v">${c}</span></div><div class="side-row"><span class="k">Priority</span><span class="v"><span class="prio ${p}">${p.toUpperCase()}</span></span></div><div class="side-row"><span class="k">Status</span><span class="v"><span class="status ${st}">${st}</span></span></div><div class="side-row"><span class="k">SLA</span><span class="v">Active</span></div></div><div style="margin-top:16px"><div class="side-label">Timeline</div><div style="font-size:12px;color:var(--ink2);line-height:1.6">10:42 AM - Ticket created via WhatsApp<br>10:43 AM - Auto-assigned to Anjali Mehta<br>10:48 AM - Agent responded<br>10:52 AM - Escalated to L2</div></div>`;
+  openModal('tktModal');
+}
+function setTktTab(el,mode){el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');showToast('Filter','Filtered to '+mode)}
+function filterTickets(mode){showToast('Filter','Filtered to '+mode)}
+
+function buildCustomers(){
+  document.getElementById('custBody').innerHTML=customers.map(c=>`<tr class="row" onclick="openCustomer('${c[0]}','${c[1]}','${c[2]}','${c[3]}',${c[4]},'${c[5]}','${c[6]}')"><td><strong>${c[0]}</strong></td><td class="mono">${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td>${c[5]}</td><td>${c[6]}</td><td style="color:var(--ink3)">${c[7]}</td></tr>`).join('');
+}
+function openCustomer(name,cif,seg,city,prods,ltv,csat){
+  document.getElementById('custModalTitle').textContent=name;
+  document.getElementById('custModalBody').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="side-row"><span class="k">CIF</span><span class="v mono">${cif}</span></div><div class="side-row"><span class="k">Segment</span><span class="v" style="color:var(--maroon)">${seg}</span></div><div class="side-row"><span class="k">City</span><span class="v">${city}</span></div><div class="side-row"><span class="k">Products</span><span class="v">${prods}</span></div><div class="side-row"><span class="k">LTV</span><span class="v">${ltv}</span></div><div class="side-row"><span class="k">CSAT</span><span class="v">${csat}</span></div></div><div style="margin-top:16px"><div class="side-label">Recent Conversations</div><div style="font-size:12px;color:var(--ink2)">CV-89421 - Balance Inquiry (2m ago)<br>CV-89340 - Card dispute (1 day ago)<br>CV-89281 - FD query (3 days ago)</div></div>`;
+  openModal('custModal');
+}
+
+function initConvList(){
+  document.getElementById('convList').innerHTML=conversations.map(c=>`<div class="conv-item ${c.id===1?'active':''}" onclick="openConv(${c.id})"><div class="msg-avi">${c.name.split(' ').map(x=>x[0]).join('')}</div><div class="info"><div class="name"><span>${c.name}</span><span class="time">${c.time}</span></div><div class="preview">${c.preview}</div><div class="tags"><span class="prio ${c.priority}">${c.priority.toUpperCase()}</span><span class="pill">${c.channel}</span>${c.unread?'<span class="pill" style="background:var(--maroon);color:#fff">New</span>':''}</div></div></div>`).join('');
+  renderMsgs(1);
+}
+function openConv(id){
+  document.querySelectorAll('.conv-item').forEach((el,i)=>{el.classList.toggle('active',conversations[i].id===id)});
+  const c=conversations.find(x=>x.id===id);
+  document.getElementById('convCustName').textContent=c.name;
+  document.getElementById('convCustSub').textContent=c.sub;
+  renderMsgs(id);
+}
+function renderMsgs(id){
+  const msgs=conversationMessages[id]||[];
+  document.getElementById('convMsgs').innerHTML=msgs.map(m=>{
+    const cls=m.from==='them'?'msg-from-them':m.from==='bot'?'msg-from-bot':'msg-from-me';
+    return`<div class="msg-bubble ${cls}">${m.text}${m.who?`<div class="msg-who">${m.who} - ${m.time}</div>`:`<div class="msg-who">${m.time}</div>`}</div>`;
+  }).join('');
+  const el=document.getElementById('convMsgs');el.scrollTop=el.scrollHeight;
+}
+function insertReply(text){document.getElementById('composer').value=text}
+function sendReply(){
+  const ta=document.getElementById('composer');const text=ta.value.trim();if(!text)return;
+  const el=document.getElementById('convMsgs');
+  el.insertAdjacentHTML('beforeend',`<div class="msg-bubble msg-from-me">${text}<div class="msg-who">You - Now</div></div>`);
+  ta.value='';el.scrollTop=el.scrollHeight;
+  setTimeout(()=>{el.insertAdjacentHTML('beforeend','<div class="msg-bubble msg-from-them">Thank you for the update. I will wait for the resolution.<div class="msg-who">Just now</div></div>');el.scrollTop=el.scrollHeight},1200);
+}
+function setConvTab(el,m){el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');showToast('Filter','Showing: '+m)}
+function filterConvs(v){}
+
+function buildAI(){
+  document.getElementById('skillList').innerHTML=skills.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2)"><div><div style="font-size:12px;font-weight:600">${s.n}</div><div style="font-size:10px;color:var(--ink3);margin-top:2px">Accuracy: ${s.acc} | Volume: ${s.vol}</div></div><div class="toggle ${s.on?'on':''}" onclick="this.classList.toggle('on');showToast('Skill',this.classList.contains('on')?'Activated':'Paused')"></div></div>`).join('');
+  new Chart(document.getElementById('aiPerf'),{type:'line',data:{labels:Array.from({length:30},(_,i)=>'D'+(i+1)),datasets:[{label:'Accuracy',data:gen(30,88,96),borderColor:'#97144D',tension:0.4,pointRadius:0,borderWidth:1.5},{label:'Containment',data:gen(30,72,84),borderColor:'#C8A85A',tension:0.4,pointRadius:0,borderWidth:1.5}]},options:{...chartOpts(),plugins:{legend:{display:true,position:'top',labels:{font:{size:10,family:'Arial'},usePointStyle:true,pointStyle:'circle'}}}}});
+}
+
+function buildAnalytics(){
+  new Chart(document.getElementById('chanChart'),{type:'bar',data:{labels:['App','Web','WhatsApp','Email','Call','Branch'],datasets:[{label:'CSAT',data:[4.7,4.5,4.8,4.2,4.0,3.8],backgroundColor:'#97144D',borderRadius:4}]},options:chartOpts()});
+  new Chart(document.getElementById('resTrend'),{type:'line',data:{labels:Array.from({length:30},(_,i)=>'D'+(i+1)),datasets:[{label:'Resolved',data:gen(30,180,280),borderColor:'#0F8A4F',backgroundColor:'rgba(15,138,79,0.08)',fill:true,tension:0.4,pointRadius:0,borderWidth:1.5}]},options:chartOpts()});
+  new Chart(document.getElementById('catChart'),{type:'polarArea',data:{labels:['Cards','UPI','Loans','Account','Forex','Investment','Branch'],datasets:[{data:[28,22,18,12,9,6,5],backgroundColor:['#97144D','#C8A85A','#0F8A4F','#2563EB','#D97706','#6B21A8','#999']}]},options:{plugins:{legend:{position:'right',labels:{font:{size:10,family:'Arial'}}}},maintainAspectRatio:false}});
+  new Chart(document.getElementById('agentChart'),{type:'bar',data:{labels:agents.slice(0,8).map(a=>a.n.split(' ')[0]),datasets:[{label:'Tickets',data:agents.slice(0,8).map(a=>a.tk),backgroundColor:'#97144D',borderRadius:4}]},options:chartOpts()});
+}
+
+function buildSentiment(){
+  new Chart(document.getElementById('sentChart'),{type:'line',data:{labels:Array.from({length:30},(_,i)=>'D'+(i+1)),datasets:[{label:'Positive %',data:gen(30,65,78),borderColor:'#0F8A4F',backgroundColor:'rgba(15,138,79,0.08)',fill:true,tension:0.4,pointRadius:0,borderWidth:1.5},{label:'Negative %',data:gen(30,5,14),borderColor:'#D32F2F',backgroundColor:'rgba(211,47,47,0.06)',fill:true,tension:0.4,pointRadius:0,borderWidth:1.5}]},options:{...chartOpts(),plugins:{legend:{display:true,position:'top',labels:{font:{size:10,family:'Arial'},usePointStyle:true,pointStyle:'circle'}}}}});
+  const products=[['Savings Account',78,16,6],['Credit Cards',64,22,14],['Home Loans',71,21,8],['UPI / Mobile',73,19,8],['Forex Cards',68,24,8],['Burgundy Service',89,9,2],['Branch Service',62,25,13]];
+  document.getElementById('sentByProduct').innerHTML=products.map(p=>`<div class="sentiment-row"><div class="sent-name">${p[0]}</div><div class="sent-bar"><div class="sent-pos" style="width:${p[1]}%"></div><div class="sent-neu" style="width:${p[2]}%"></div><div class="sent-neg" style="width:${p[3]}%"></div></div><div class="sent-num">${p[1]}%</div></div>`).join('');
+  document.getElementById('themes').innerHTML=themes.map((t,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2);cursor:pointer" onclick="showToast('Theme','Drilling into: ${t.t}')"><div><div style="font-weight:600;font-size:12px">${i+1}. ${t.t}</div><div style="font-size:10px;color:var(--ink3);margin-top:2px">${t.m} mentions this week</div></div><div style="font-size:11px;color:${t.change.includes('+')||t.change==='New'?'var(--red)':'var(--green)'};font-weight:600">${t.change}</div></div>`).join('');
+  document.getElementById('negMentions').innerHTML=negMentions.map(n=>`<div style="padding:8px 0;border-bottom:1px solid var(--line2);cursor:pointer" onclick="showToast('Mention','Opening conversation')"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600"><span>${n.n}</span><span style="color:var(--red);font-family:'Courier New',monospace;font-size:11px">${n.s}</span></div><div style="font-size:11px;color:var(--ink3);margin-top:3px;font-style:italic">"${n.t}"</div></div>`).join('');
+}
+
+function buildAgents(){
+  document.getElementById('agentGrid').innerHTML=agents.map(a=>`<div class="agent-tile" onclick="showToast('Agent','Opening profile of ${a.n}')"><div class="at-head"><div class="at-avi ${a.s}">${a.n.split(' ').map(x=>x[0]).join('')}</div><div><div class="at-name">${a.n}</div><div class="at-role">${a.r}</div></div></div><div class="at-stats"><div class="at-stat"><strong>${a.tk}</strong>tickets</div><div class="at-stat"><strong>${a.csat}</strong>CSAT</div><div class="at-stat"><strong>${a.ah}</strong>AHT</div></div></div>`).join('');
+}
+
+function buildAutomations(){
+  document.getElementById('workflows').innerHTML=workflows.map(w=>`<div class="auto-card"><div class="auto-head"><div><div class="auto-name">${w.n} <span class="pill" style="margin-left:6px">${w.cat}</span></div><div style="font-size:10px;color:var(--ink3);margin-top:3px">${w.runs}</div></div><div style="display:flex;gap:8px;align-items:center"><button class="btn xs ghost" onclick="showToast('Edit','Opening workflow editor')">Edit</button><div class="toggle ${w.on?'on':''}" onclick="this.classList.toggle('on');showToast('Workflow',this.classList.contains('on')?'Activated':'Paused')"></div></div></div><div class="auto-flow">${w.flow.map((s,i)=>`<span class="flow-step">${s}</span>${i<w.flow.length-1?'<span class="flow-arrow">-></span>':''}`).join('')}</div></div>`).join('');
+}
+
+function buildKB(){
+  document.getElementById('kbGrid').innerHTML=kbArticles.map(a=>`<div class="kb-tile" onclick="showToast('Article','Opening: ${a.t}')"><div class="cat">${a.c}</div><div class="ti">${a.t}</div><div class="me"><span>${a.v}</span><span>${a.u}</span></div></div>`).join('');
+}
+
+function buildAudit(){
+  document.getElementById('auditBody').innerHTML=auditLog.map(a=>`<tr class="row" onclick="showToast('Audit','Opening trace ${a[5]}')"><td class="mono">${a[0]}</td><td><strong>${a[1]}</strong></td><td>${a[2]}</td><td><span class="id-tag">${a[3]}</span></td><td class="mono" style="color:var(--ink3)">${a[4]}</td><td class="mono"><a style="color:var(--maroon)">${a[5]}</a></td></tr>`).join('');
+}
+
+function buildNotifs(){
+  const notifs=[{t:'P1 SLA at risk',m:'AXT-77884 - 5% time remaining',tm:'1m ago'},{t:'Escalation alert',m:'AXT-77891 escalated to L3',tm:'8m ago'},{t:'Customer awaiting reply',m:'Priya Sharma waiting 12 minutes',tm:'12m ago'},{t:'AI workflow paused',m:'Cheque status auto-reply has errors',tm:'25m ago'},{t:'CSAT spike',m:'+0.4 in last hour, Burgundy team',tm:'40m ago'},{t:'Daily report ready',m:'CX summary for 14 Apr available',tm:'2h ago'}];
+  document.getElementById('notifBody').innerHTML=notifs.map(n=>`<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)"><div style="flex:1"><strong style="font-size:12px">${n.t}</strong><div style="font-size:11px;color:var(--ink3);margin-top:2px">${n.m}</div><div style="font-size:10px;color:var(--ink3);margin-top:3px">${n.tm}</div></div></div>`).join('');
+}
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',()=>{
+  buildDashboardCharts();buildTickets();buildCustomers();buildAI();buildAnalytics();buildSentiment();buildAgents();buildAutomations();buildKB();buildAudit();buildNotifs();initConvList();
+  document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();document.querySelector('.search input').focus()}});
+  setInterval(()=>{if(document.getElementById('page-dashboard').classList.contains('active')){const v=document.querySelectorAll('.kpi-value')[0];if(v){const cur=parseInt(v.textContent.replace(/[^0-9]/g,''));v.innerHTML=(cur+Math.floor(Math.random()*3-1))+' <span class="unit">live</span>'}}},4000);
+});
+</script>
+</body>
+</html>
